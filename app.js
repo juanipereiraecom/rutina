@@ -1,8 +1,8 @@
 'use strict';
 (() => {
-const VERSION = '3.0.0';
+const VERSION = '3.3.0';
 const KEY = 'rutina.v1';
-const { uid, PICS, ICONS, TEMPLATES, THEMES, AI_PROMPT } = window.RA;
+const { uid, PICS, ICONS, TEMPLATES, THEMES, SKINS, AI_PROMPT } = window.RA;
 const RP = window.RutinaParser;
 
 /* ═══════════════ Fechas (siempre la fecha local del teléfono) ═══════════════ */
@@ -38,7 +38,7 @@ const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 const blankPlan = () => DAYS.map(() => ({ title: 'Descanso', sub: '', type: 'rest', exercises: [] }));
 
 /* ═══════════════ Estado y persistencia ═══════════════ */
-const DEFAULT_SETTINGS = { goal: null, side: null, step: 2.5, lastBackup: null, hideInstall: false, wake: true, theme: 'brasa', mode: 'auto' };
+const DEFAULT_SETTINGS = { goal: null, side: null, step: 2.5, lastBackup: null, hideInstall: false, wake: true, theme: 'brasa', mode: 'auto', skin: 'nitido' };
 function freshState() { return { v: 2, created: todayKey(), onboarded: false, settings: { ...DEFAULT_SETTINGS }, plan: blankPlan(), sessions: [] }; }
 let S;
 function load() {
@@ -67,7 +67,8 @@ function migrate(s) {
   s.created = s.created || todayKey();
   if (s.onboarded === undefined) s.onboarded = true; // quienes ya usaban la app no ven la bienvenida
   const fix = x => { if (!x.unit) x.unit = 'reps'; if (x.rmin == null) x.rmin = 8; if (x.rmax == null) x.rmax = x.rmin; };
-  s.plan.forEach(d => d.exercises.forEach(fix));
+  const reicon = x => { if (x.icon === 'abduction' && x.name) { const n = x.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (/aduc/.test(n) && !/abduc/.test(n)) x.icon = 'adduction'; else if (/patada|kickback/.test(n)) x.icon = 'glutekick'; } };
+  s.plan.forEach(d => d.exercises.forEach(x => { fix(x); reicon(x); }));
   s.sessions.forEach(ss => (ss.items || []).forEach(fix));
   s.v = 2;
   return s;
@@ -145,6 +146,7 @@ function applyTheme() {
   const st = S.settings, html = document.documentElement;
   const dark = st.mode === 'dark' || (st.mode === 'auto' && mq && mq.matches);
   html.setAttribute('data-theme', st.theme || 'brasa');
+  html.setAttribute('data-skin', st.skin || 'nitido');
   html.setAttribute('data-mode', dark ? 'dark' : 'light');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim() || (dark ? '#0C0C0B' : '#F2F2EF'));
@@ -972,9 +974,24 @@ function sheetSettings() {
     const a = dark && t.ad ? t.ad : t.a, bg = dark ? t.d : t.l;
     return `<button class="theme ${st.theme === t.id ? 'on' : ''}" data-a="setTheme" data-v="${t.id}" aria-pressed="${st.theme === t.id}"><span class="sw3" style="background:${bg}"><i style="width:55%;background:${a}"></i><i style="width:25%;background:${dark ? '#F2F2EF' : '#0E0E0E'}"></i></span><span>${t.name}</span></button>`;
   }).join('');
+  const th = THEMES.find(t => t.id === st.theme) || THEMES[0], acc = dark && th.ad ? th.ad : th.a, a2 = getComputedStyle(document.documentElement).getPropertyValue('--a2').trim() || acc;
+  const tbg = dark ? th.d : th.l, tcard = dark ? '#191917' : '#FFFFFF', tink = dark ? '#F2F2EF' : '#0E0E0E';
+  const skins = SKINS.map(k => {
+    const p = k.pv, pick = (v, vd) => dark && vd ? vd : v;
+    const bg = p.bg === 'bg' ? tbg : p.bg === 'grad' ? `radial-gradient(90% 70% at 0% 0%,${acc}55,transparent 70%),radial-gradient(90% 70% at 100% 40%,${a2}50,transparent 70%),${dark ? '#0A0A12' : '#F3F2F8'}` : pick(p.bg, p.bgd);
+    const card = p.card === 'card' ? tcard : pick(p.card, p.cardd);
+    const hero = p.hero === 'accent' ? acc : p.hero === 'ink' ? tink : p.hero === 'grad' ? `linear-gradient(135deg,${acc},${a2})` : p.hero === 'card' ? card : pick(p.hero, p.herod);
+    const ring = p.ring === 'hard' ? `0 0 0 1.5px ${tink},2px 2px 0 1.5px ${tink}` : p.ring === 'line' ? `0 0 0 1px ${dark ? '#3A3A35' : '#D8D8D3'}` : p.ring;
+    const heroInner = p.hero === 'card' ? `<i style="height:6px;width:40%;margin:6px;border-radius:3px;background:${acc}"></i>` : '';
+    const font = k.id === 'mono' ? "'Plex',monospace" : k.id === 'perla' || k.id === 'clasico' ? '-apple-system,system-ui,sans-serif' : 'inherit';
+    return `<button class="skin ${(st.skin || 'nitido') === k.id ? 'on' : ''}" data-a="setSkin" data-v="${k.id}" aria-pressed="${(st.skin || 'nitido') === k.id}"><span class="pv" style="background:${bg}" aria-hidden="true"><i class="h" style="background:${hero};border-radius:${p.r + 2}px;box-shadow:${ring || 'none'}">${heroInner}</i><i class="c" style="background:${card};border-radius:${p.r}px;box-shadow:${ring || 'none'}"></i><i class="c s" style="background:${card};border-radius:${p.r}px;box-shadow:${ring || 'none'}"></i></span><span class="n" style="font-family:${font}">${k.name}</span><span class="d">${k.d}</span></button>`;
+  }).join('');
   return `${sheetHead('Ajustes')}
   <div class="form">
     <div class="sgroup">Apariencia</div>
+    <div class="flabel" style="margin-bottom:-6px">Estilo</div>
+    <div class="skins">${skins}</div>
+    <div class="flabel" style="margin-bottom:-6px">Color</div>
     <div class="themes">${themes}</div>
     <div class="segctl" role="group" aria-label="Modo">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<button class="${st.mode === k ? 'on' : ''}" data-a="setMode" data-v="${k}">${l}</button>`).join('')}</div>
     <p class="hint" style="margin-top:-6px">Automático sigue el modo de tu teléfono.</p>
@@ -1428,6 +1445,7 @@ const A = {
   // Ajustes
   setTheme: d => { S.settings.theme = d.v; save(); applyTheme(); drawSheet(); },
   setMode: d => { S.settings.mode = d.v; save(); applyTheme(); drawSheet(); },
+  setSkin: d => { S.settings.skin = d.v; save(); applyTheme(); render(); drawSheet(); },
   goal: d => { S.settings.goal = Math.min(7, Math.max(1, goal() + (+d.dir))); save(); drawSheet(); render(); },
   side: d => { S.settings.side = d.v || null; save(); drawSheet(); render(); },
   stepSize: d => { S.settings.step = +d.v; save(); drawSheet(); },
@@ -1435,7 +1453,7 @@ const A = {
   wipe: async () => {
     if (!(await ask({ title: 'Borrar todos los datos', text: 'Se borran la rutina, los registros y las fotos de este teléfono. Te recomendamos exportar una copia antes.', ok: 'Borrar todo', danger: true }))) return;
     try { localStorage.setItem('rutina.prev', JSON.stringify(S)); localStorage.removeItem('rutina.cloud'); } catch (e) { /* lleno */ }
-    const keep = { theme: S.settings.theme, mode: S.settings.mode };
+    const keep = { theme: S.settings.theme, mode: S.settings.mode, skin: S.settings.skin };
     S = freshState(); Object.assign(S.settings, keep); invalidate(); save(); await db.clear().catch(() => {}); photoURLs.clear();
     closeSheet(); UI.stack = []; UI.tab = 'hoy'; UI.editDay = null; UI.nav = true; render(); toast('Datos borrados');
   },

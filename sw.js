@@ -1,6 +1,6 @@
 // Guarda la app en el iPhone para que funcione sin internet.
 // Cada versión tiene su propia copia completa; al publicar una nueva, la app la detecta y se actualiza sola.
-const CACHE = 'rutina-v3.0.0';
+const CACHE = 'rutina-v3.3.0';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './parser.js', './assets.js', './manifest.webmanifest',
   './fonts/archivo.woff2', './fonts/plexmono-500.woff2', './fonts/plexmono-600.woff2',

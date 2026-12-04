@@ -3,30 +3,52 @@
 'use strict';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-const PICS = {
-  squat:      ['Sentadilla',    '<circle cx="32" cy="11" r="4.5"/><path class="t" d="M15 19H49"/><path d="M32 16v3M32 19l-2 16M30 35l11 4-3 14M30 35l-9 5 4 13"/><path class="f" d="M12 56h40"/>'],
-  legpress:   ['Prensa',        '<path class="f t" d="M9 48l11-25"/><circle cx="20" cy="16" r="4.5"/><path d="M21 22l5 17M26 39l11-9 9 8"/><path class="t" d="M43 47l11-15"/>'],
-  legext:     ['Extensión',     '<circle cx="17" cy="13" r="4.5"/><path class="f" d="M14 44l-2-20M16 44h16M18 44v10M30 44v10"/><path d="M18 19l3 22h15l13-8"/><circle class="a" cx="51" cy="32" r="3"/>'],
-  legcurl:    ['Curl femoral',  '<circle cx="14" cy="14" r="4.5"/><path class="f" d="M11 41l-1-18M11 41h22"/><path d="M15 20l3 18h17l-1 14"/><circle class="a" cx="37" cy="51" r="3"/>'],
-  calf:       ['Talones',       '<circle cx="30" cy="9" r="4.5"/><path d="M30 14v20M30 19l-6 10M30 19l6 10M30 34l-2 13M30 34l2 13M28 47l-1 4M32 47l1 4"/><rect class="f" x="20" y="51" width="20" height="5" rx="1.5"/><path class="a" d="M48 38V24M44 28l4-4 4 4"/>'],
-  abduction:  ['Abducción',     '<circle cx="26" cy="9" r="4.5"/><path d="M26 14v21M26 19l-6 10M26 35l-1 19M26 35l16 12"/><path class="d" d="M42 47l14 7"/><path class="f" d="M16 56h22"/>'],
-  hipthrust:  ['Hip thrust',    '<rect class="f" x="5" y="31" width="12" height="14" rx="2"/><circle cx="11" cy="24" r="4.5"/><path d="M15 30l18-3 10 8v16M40 54h9"/><circle class="a" cx="33" cy="22" r="4"/><path class="t" d="M23 22h20"/>'],
-  rdl:        ['Peso muerto',   '<circle cx="50" cy="24" r="4.5"/><path d="M24 30l21-5M24 30l3 12-2 12M41 26v14"/><path class="t" d="M37 41h10"/><path class="f" d="M12 56h40"/>'],
-  bulgarian:  ['Búlgara',       '<circle cx="30" cy="9" r="4.5"/><path d="M30 14l-1 18M29 32l10 7-1 15M29 32l-9 10-8-5"/><rect class="f" x="3" y="36" width="13" height="6" rx="1.5"/><path class="f" d="M30 56h16"/>'],
-  chestpress: ['Press pecho',   '<path class="f" d="M15 48l3-30M14 43h20"/><circle cx="21" cy="12" r="4.5"/><path d="M20 18l2 22M21 24h23M22 40h14v12"/><path class="t" d="M46 17v14"/>'],
-  incline:    ['Press inclinado','<path class="f t" d="M14 41l20 9"/><circle cx="14" cy="27" r="4.5"/><path d="M18 32l16 14M19 33l3-19M34 46h10v10"/><path class="t" d="M16 12h12"/>'],
-  shoulder:   ['Press hombros', '<circle cx="32" cy="21" r="4.5"/><path d="M32 27v19M32 29l-10 3V16M32 29l10 3V16M32 46h12v10"/><path class="t" d="M17 14h10M37 14h10"/>'],
-  pulldown:   ['Jalón',         '<path class="t" d="M12 9h40"/><path class="d" d="M32 3v6"/><circle cx="32" cy="25" r="4.5"/><path d="M17 9l9 21M47 9l-9 21M32 30v14M32 44h12v12"/><path class="f" d="M22 47h20"/>'],
-  row:        ['Remo',          '<circle cx="38" cy="15" r="4.5"/><path d="M38 21l2 19M39 26l-14 2M40 40l-17 2-2 8"/><path class="t" d="M23 23v10"/><path class="d" d="M23 28H6"/><path class="t f" d="M16 40v12"/>'],
-  row2:       ['Remo apoyado',  '<path class="f t" d="M18 54l16-32"/><circle cx="40" cy="17" r="4.5"/><path d="M36 22L21 46M30 31l2 13M21 46l-6 10"/><path class="t" d="M27 46h10"/>'],
-  reversefly: ['Apert. inversas','<circle cx="32" cy="23" r="4.5"/><path d="M32 29v17M32 31l-15-5M32 31l15-5M32 46h11v10"/><circle class="a" cx="14" cy="25" r="2.6"/><circle class="a" cx="50" cy="25" r="2.6"/>'],
-  lateral:    ['Laterales',     '<circle cx="32" cy="11" r="4.5"/><path d="M32 16v22M32 21l15 3M32 21l-15 3M32 38l-4 16M32 38l4 16"/><circle class="a" cx="50" cy="24" r="2.6"/><circle class="a" cx="14" cy="24" r="2.6"/>'],
-  curl:       ['Curl bíceps',   '<circle cx="28" cy="9" r="4.5"/><path d="M28 14v22M28 19l3 12 10-9M28 36l-3 18M28 36l4 18"/><path class="t" d="M39 17l5 7"/>'],
-  triceps:    ['Tríceps polea', '<circle cx="26" cy="11" r="4.5"/><path d="M26 16l2 21M27 21l4 11 6 9M28 37l-3 18M28 37l5 18"/><path class="d" d="M38 40l8-36"/><path class="t" d="M35 43l5-4"/>'],
-  overhead:   ['Tríceps arriba','<circle cx="32" cy="19" r="4.5"/><path d="M32 25v18M29 25l-3-16 6 7M35 25l3-16-6 7M32 43l-4 13M32 43l4 13"/><path class="t" d="M28 15h8"/>'],
-  abs:        ['Abdominales',   '<path class="f" d="M14 46h22"/><circle cx="35" cy="17" r="4.5"/><path d="M28 44c-7-6-7-15 3-22M30 26l10 6M28 44h13v11"/>'],
-  generic:    ['Genérico',      '<path class="t" d="M14 32h36"/><rect x="8" y="23" width="6" height="18" rx="2"/><rect x="50" y="23" width="6" height="18" rx="2"/><rect x="3" y="27" width="5" height="10" rx="1.5"/><rect x="56" y="27" width="5" height="10" rx="1.5"/>'],
+/* Mapa muscular: silueta de frente o de espalda con el músculo que trabaja en color (m1 principal, m2 secundario) */
+const mir = (d, s) => s > 0 ? d : d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(64 - +x).toFixed(1)},${y}`);
+const pair = d => `<path d="${d}"/><path d="${mir(d, -1)}"/>`;
+const one = d => `<path d="${d}"/>`;
+const PARTS = {
+  head: '<ellipse cx="32" cy="6.8" rx="4.1" ry="4.7"/>',
+  // ─ frente ─
+  neckf: one('M29.4,10.6 L34.6,10.6 L35.2,13.4 L28.8,13.4 Z'),
+  delts: pair('M26.2,13.6 C22.2,13.2 18.4,14.8 17.6,19.2 L17.4,22 C19.6,21.2 21.6,19.6 23.6,19.2 L24.6,15.6 Z'),
+  chest: pair('M31.6,14 L26.6,14 C25.2,15.6 24.4,17.8 24,20.2 C24.6,22.6 27.4,23.4 31.6,22.8 Z'),
+  abs: one('M27.4,24 L36.6,24 L36.2,34.6 C34.4,35.6 29.6,35.6 27.8,34.6 Z'),
+  obl: pair('M26.2,23.8 L24,22.4 C23.4,26.6 23.6,31 24.6,35 L26.6,34.4 Z'),
+  biceps: pair('M17.4,23 C16.4,25.6 15.8,28.4 15.6,31 L19.6,31.4 C20.2,28.6 21.6,24.6 22.6,20.6 C20.8,21 18.8,21.8 17.4,23 Z'),
+  forearm: pair('M15.4,32.2 C14.4,35 13.6,38 13.4,41 L16.2,41.4 C17,38.6 18.4,35.4 19.4,32.6 Z'),
+  hipf: one('M24.8,36 C28,37.2 36,37.2 39.2,36 L39.8,40.2 L32,42.6 L24.2,40.2 Z'),
+  abductor: pair('M24,36.6 C23,39 22.8,42 23.2,45 L24.4,41 Z'),
+  quads: pair('M24.4,41.4 L29.6,43 C29.4,46 29.8,48.8 30.8,51 C30.6,52.4 30.4,53.6 30.2,54.8 L25.8,54.8 C24.2,51 23.4,46.4 24.4,41.4 Z'),
+  adductor: pair('M31.6,43.8 L31.4,50.6 C30.4,49 29.9,46.6 30,43.2 Z'),
+  shin: pair('M25.8,56.2 L30.2,56.2 C30.6,58.8 30.2,61.2 29.6,63.4 L26.8,63.4 C25.8,61 25.4,58.6 25.8,56.2 Z'),
+  // ─ espalda ─
+  traps: one('M29.2,10.6 L34.8,10.6 C35.8,12.6 37.8,13.6 39.4,14.2 L35.4,19.6 L32,24.6 L28.6,19.6 L24.6,14.2 C26.2,13.6 28.2,12.6 29.2,10.6 Z'),
+  rdelts: pair('M24,14.6 C21,14.6 18.4,16 17.6,19.2 L17.4,22 C19.6,21.2 21.6,19.6 23.6,19.2 L25.6,16.6 Z'),
+  lats: pair('M27.8,20.8 L31.4,25.6 L31.4,31.4 C29.4,31.8 27,32.2 25.4,33 C24.4,29.6 23.8,25 24,20.8 L25.6,18.4 Z'),
+  lowback: one('M25.6,33.4 C28,32.2 36,32.2 38.4,33.4 L38.8,35.6 C34.6,36.6 29.4,36.6 25.2,35.6 Z'),
+  triceps: pair('M17.4,23 C16.4,25.6 15.8,28.4 15.6,31 L19.6,31.4 C20.2,28.6 21.6,24.6 22.6,20.6 C20.8,21 18.8,21.8 17.4,23 Z'),
+  forearmb: pair('M15.4,32.2 C14.4,35 13.6,38 13.4,41 L16.2,41.4 C17,38.6 18.4,35.4 19.4,32.6 Z'),
+  glutes: pair('M31.4,37 L31.4,44.8 C28.2,45.6 25.2,45 23.8,43.2 C23.2,40.6 23.8,38.4 25.2,36.8 C27.2,37.2 29.4,37.2 31.4,37 Z'),
+  hams: pair('M24,44.6 C26.4,46.4 29.2,46.4 31.4,46 L31,50.4 C30.6,52.2 30.4,53.6 30.2,54.8 L25.8,54.8 C24.4,51.6 23.6,48 24,44.6 Z'),
+  calves: pair('M25.8,56.2 L30.2,56.2 C31.2,58 31,60.4 29.8,63.4 L26.8,63.4 C25.2,61 24.8,58.4 25.8,56.2 Z'),
 };
+const FRONT = ['head', 'neckf', 'delts', 'chest', 'obl', 'abs', 'biceps', 'forearm', 'hipf', 'abductor', 'quads', 'adductor', 'shin'];
+const BACK = ['head', 'traps', 'rdelts', 'lats', 'lowback', 'triceps', 'forearmb', 'glutes', 'hams', 'calves'];
+const figure = (view, hi, lo) => (view === 'b' ? BACK : FRONT).map(k => `<g class="${hi.includes(k) ? 'm1' : lo.includes(k) ? 'm2' : k === 'head' ? 'hd' : 'm0'}">${PARTS[k]}</g>`).join('');
+const MAP = {
+  squat:['Sentadilla','f',['quads'],['adductor','abductor']], legpress:['Prensa','f',['quads'],['adductor']], legext:['Extensión','f',['quads'],[]],
+  legcurl:['Curl femoral','b',['hams'],['calves']], calf:['Talones','b',['calves'],[]], abduction:['Abducción','b',['glutes'],[]],
+  adduction:['Aductores','f',['adductor'],[]], glutekick:['Patada glúteo','b',['glutes'],['hams']],
+  hipthrust:['Hip thrust','b',['glutes'],['hams']], rdl:['Peso muerto','b',['hams','glutes'],['lowback']], bulgarian:['Búlgara','f',['quads'],['adductor']],
+  chestpress:['Press pecho','f',['chest'],['delts']], incline:['Press inclinado','f',['chest','delts'],[]], shoulder:['Press hombros','f',['delts'],['chest']],
+  pulldown:['Jalón','b',['lats'],['rdelts','forearmb']], row:['Remo','b',['lats','traps'],['rdelts']], row2:['Remo apoyado','b',['traps','lats'],['rdelts']],
+  reversefly:['Apert. inversas','b',['rdelts'],['traps']], lateral:['Laterales','f',['delts'],[]], curl:['Curl bíceps','f',['biceps'],['forearm']],
+  triceps:['Tríceps polea','b',['triceps'],[]], overhead:['Tríceps arriba','b',['triceps'],[]], abs:['Abdominales','f',['abs'],['obl']],
+  generic:['Genérico','f',[],[]],
+};
+const PICS = {}; for (const k in MAP) { const [n, v, h, l] = MAP[k]; PICS[k] = [n, figure(v, h, l)]; }
+
 
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>',
@@ -153,6 +175,17 @@ const THEMES = [
   { id: 'grafito', name: 'Grafito', a: '#1C1C1C', ad: '#ECECE8', l: '#F2F2EF', d: '#0C0C0B' },
 ];
 
+
+/* Estilos: el aspecto general de la app (independiente del color). pv = vista previa en Ajustes */
+const SKINS = [
+  { id: 'nitido', name: 'Nítido', d: 'Limpio, con color', pv: { bg: 'bg', card: 'card', hero: 'accent', r: 6, ring: '' } },
+  { id: 'perla', name: 'Perla', d: 'Suave, tarjetas que flotan', pv: { bg: '#E8EBF0', bgd: '#0E1117', card: '#F8F9FB', cardd: '#171B23', hero: '#1E2433', herod: '#2B3345', r: 8, ring: '0 4px 10px rgba(26,32,48,.12)' } },
+  { id: 'clasico', name: 'Clásico', d: 'Como las apps del iPhone', pv: { bg: '#F2F2F7', bgd: '#000000', card: '#FFFFFF', cardd: '#1C1C1E', hero: 'card', r: 4, ring: '' } },
+  { id: 'degrade', name: 'Degradé', d: 'Vivo, efecto vidrio', pv: { bg: 'grad', card: 'rgba(255,255,255,.65)', cardd: 'rgba(255,255,255,.08)', hero: 'grad', r: 8, ring: '' } },
+  { id: 'contraste', name: 'Contraste', d: 'Bordes gruesos, títulos fuertes', pv: { bg: 'bg', card: 'card', hero: 'accent', r: 2, ring: 'hard' } },
+  { id: 'mono', name: 'Mono', d: 'Letra de máquina, minimal', pv: { bg: 'bg', card: 'card', hero: 'ink', r: 1, ring: 'line' } },
+];
+
 const AI_PROMPT = `Convertí la rutina de gimnasio que te paso al final al formato exacto de abajo. Respondé SOLO con la rutina dentro de un bloque de código (\`\`\`), sin explicaciones ni texto extra.
 
 FORMATO:
@@ -177,5 +210,5 @@ EJEMPLO:
 MI RUTINA:
 `;
 
-root.RA = { uid, PICS, ICONS, TEMPLATES, THEMES, AI_PROMPT, kneePlan };
+root.RA = { uid, PICS, ICONS, TEMPLATES, THEMES, SKINS, AI_PROMPT, kneePlan };
 })(window);
